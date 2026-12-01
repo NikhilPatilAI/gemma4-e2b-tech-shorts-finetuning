@@ -42,7 +42,7 @@ def test_read_skips_blank_lines(tmp_path):
 def test_read_rejects_bad_lines_and_names_the_line(tmp_path, bad):
     path = tmp_path / "x.jsonl"
     path.write_text('{"a": 1}\n' + bad + "\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="x.jsonl:2"):
+    with pytest.raises(ValueError, match=r"x.jsonl:2"):
         read_jsonl(path)
 
 
@@ -99,12 +99,12 @@ def test_load_splits_checks_counts(tmp_path, rows):
 def test_load_splits_checks_hashes(tmp_path, rows):
     folder = make_split_dir(tmp_path, rows)
     load_splits(folder, expected_sha256={"test": sha256_file(folder / "test.jsonl")})
-    with pytest.raises(ValueError, match="test.jsonl hash"):
+    with pytest.raises(ValueError, match=r"test.jsonl hash"):
         load_splits(folder, expected_sha256={"test": "0" * 64})
 
 
 def test_load_splits_names_the_bad_row(tmp_path, rows):
     folder = make_split_dir(tmp_path, rows)
     write_jsonl(folder / "test.jsonl", [rows[0], {"messages": []}])
-    with pytest.raises(ChatRowError, match="test.jsonl row 1"):
+    with pytest.raises(ChatRowError, match=r"test.jsonl row 1"):
         load_splits(folder)

@@ -31,9 +31,7 @@ def verify_lora_targets(model: Any) -> int:
     ]
     if not targets:
         raise RuntimeError("no LoRA projection modules were found")
-    wrong = [
-        (name, kind) for name, kind in targets if kind != "Linear4bit" or ".language_model." not in name
-    ]
+    wrong = [(name, kind) for name, kind in targets if kind != "Linear4bit" or ".language_model." not in name]
     if wrong:
         raise RuntimeError(f"unexpected LoRA targets: {wrong[:10]}")
     return len(targets)

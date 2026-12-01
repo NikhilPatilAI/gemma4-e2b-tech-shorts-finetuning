@@ -34,8 +34,6 @@ class CompletionOnlyCollator:
         )
         ids = batch["input_ids"].tolist()
         masks = batch["attention_mask"].tolist()
-        labels = [
-            mask_prompt(row, mask, self.header_ids) for row, mask in zip(ids, masks, strict=True)
-        ]
+        labels = [mask_prompt(row, mask, self.header_ids) for row, mask in zip(ids, masks, strict=True)]
         batch["labels"] = batch["input_ids"].new_tensor(labels)
         return batch
