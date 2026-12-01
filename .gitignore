@@ -1,7 +1,26 @@
 .ipynb_checkpoints/
 __pycache__/
 *.pyc
+*.egg-info/
+build/
+.venv/
+.pytest_cache/
+.ruff_cache/
 .env
-adapter_model.safetensors
+
+# model outputs
+*.safetensors
 checkpoints/
 outputs/
+
+# The real dataset is never committed. Only the labelled synthetic fixture is allowed.
+/data/
+*.jsonl
+!tests/fixtures/synthetic_*.jsonl
+*.zip
+
+# Generated text can contain real topics, so it stays local.
+results/private/
+
+# Working log, local only.
+PROGRESS.md
