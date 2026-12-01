@@ -32,6 +32,7 @@ def length_summary(values: list[int], limit: int) -> dict[str, Any]:
         "p99": percentile(values, 99),
         "max": max(values),
         "mean": round(sum(values) / len(values), 2),
+        "sum": sum(values),
         "limit": limit,
         "rows_over_limit": over,
         "share_over_limit": over / len(values),
@@ -132,6 +133,20 @@ def token_report(splits: Splits, tokenizer: Any, max_length: int) -> dict[str, A
     report = {name: _summarize(counts, max_length) for name, counts in by_split.items()}
     report["all"] = _summarize([item for counts in by_split.values() for item in counts], max_length)
     return report
+
+
+def training_log_check(tokens: dict[str, Any], training_record: dict[str, Any]) -> dict[str, Any]:
+    """Compare the measured train tokens with what the trainer counted during the one epoch run.
+
+    Equal totals mean the same rows, tokenizer, and chat template, and that nothing was truncated.
+    """
+    measured = tokens["train"]["total_tokens"]["sum"]
+    logged = int(training_record["metrics"]["evaluations_on_validation"][-1]["num_tokens"])
+    return {
+        "train_tokens_measured": measured,
+        "train_tokens_logged": logged,
+        "equal": measured == logged,
+    }
 
 
 def _parsed(row: Row) -> ReferenceScript:

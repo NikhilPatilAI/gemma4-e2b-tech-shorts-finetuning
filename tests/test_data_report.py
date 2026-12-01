@@ -17,6 +17,7 @@ from shorts_ft.data.report import (
     style_separability,
     template_char_mask,
     token_report,
+    training_log_check,
 )
 from shorts_ft.gitinfo import DirtyTreeError, clean_head_sha
 
@@ -68,7 +69,7 @@ def test_percentile_is_nearest_rank():
 def test_length_summary_counts_rows_over_the_limit():
     summary = length_summary([10, 20, 30, 40], limit=25)
     assert summary["rows"] == 4
-    assert (summary["min"], summary["max"], summary["mean"]) == (10, 40, 25.0)
+    assert (summary["min"], summary["max"], summary["mean"], summary["sum"]) == (10, 40, 25.0, 100)
     assert (summary["rows_over_limit"], summary["share_over_limit"]) == (2, 0.5)
 
 
@@ -127,6 +128,19 @@ def test_token_report_flags_truncation(splits):
     report = token_report(splits, WordTokenizer(), max_length=50)
     assert report["all"]["total_tokens"]["rows_over_limit"] == 120
     assert report["all"]["total_tokens"]["share_over_limit"] == 1.0
+
+
+def test_training_log_check_compares_the_totals(splits):
+    report = token_report(splits, WordTokenizer(), max_length=1024)
+    total = report["train"]["total_tokens"]["sum"]
+
+    def record(logged):
+        steps = [{"step": 1, "num_tokens": 5.0}, {"step": 2, "num_tokens": float(logged)}]
+        return {"metrics": {"evaluations_on_validation": steps}}
+
+    good = training_log_check(report, record(total))
+    assert good == {"train_tokens_measured": total, "train_tokens_logged": total, "equal": True}
+    assert training_log_check(report, record(total + 1))["equal"] is False
 
 
 def test_corpus_facts_describe_the_template(splits):

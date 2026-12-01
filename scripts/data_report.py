@@ -35,12 +35,14 @@ from shorts_ft.data.report import (  # noqa: E402
     split_facts,
     style_separability,
     token_report,
+    training_log_check,
 )
 from shorts_ft.data.styles import STYLE_SPECS  # noqa: E402
 from shorts_ft.gitinfo import clean_head_sha  # noqa: E402
 from shorts_ft.results import make_record, write_record  # noqa: E402
 
 THRESHOLDS = (0.3, 0.5, 0.8)
+TRAINING_RECORD = ROOT / "results" / "training_run_2026-07-13.json"
 TOKENIZER_FILES = ("tokenizer.json", "tokenizer_config.json", "chat_template.jinja")
 
 
@@ -145,6 +147,14 @@ def to_markdown(record: dict) -> str:
         p = part["sources_by_platform"]
         lines.append(f"| {name} | {p['youtube_shorts']:,} | {p['reddit']} | {part['sources']:,} |")
     sep, verbatim = m["style_separability"], m["verbatim"]
+    shared_sources = sum(pair["shared_sources"] for pair in m["overlaps"].values())
+    shared_scripts = sum(pair["shared_scripts"] for pair in m["overlaps"].values())
+    prompts = ", ".join(f"{name} {count}" for name, count in splits["prompts_shared_with_train"].items())
+    creators = ", ".join(
+        f"{name} {part['shared']} of {part['of']}"
+        for name, part in splits["creators_shared_with_train"].items()
+    )
+    log = m["training_log_check"]
     one_body = share(facts["sources_where_all_styles_share_one_body"], facts["sources"])
     copied = share(verbatim["found_word_for_word_in_source"], verbatim["distinct_beats"])
     unfinished = share(facts["rows_whose_last_beat_is_an_unfinished_sentence"], facts["rows"])
@@ -172,9 +182,10 @@ def to_markdown(record: dict) -> str:
         "",
         "## Leakage and near duplicates",
         "",
-        f"- Shared sources and shared scripts between splits: {m['overlaps']}.",
-        f"- Prompts shared with train: {splits['prompts_shared_with_train']}.",
-        f"- Creators shared with train: {splits['creators_shared_with_train']}.",
+        f"- Sources shared between any two splits: {shared_sources}.",
+        f"- Scripts shared between any two splits: {shared_scripts}.",
+        f"- Prompts shared with train: {prompts}.",
+        f"- Creators who also appear in train: {creators}. The split is grouped by source, not by creator.",
         "",
         "| Word 5-gram Jaccard | Pairs (exact) | Crossing splits | Found by MinHash |",
         "|---|---:|---:|---:|",
@@ -187,6 +198,8 @@ def to_markdown(record: dict) -> str:
         "",
         "## Reproduction",
         "",
+        f"- Train tokens measured here: {log['train_tokens_measured']:,}. Counted by the trainer on "
+        f"2026-07-13: {log['train_tokens_logged']:,}. Equal: {log['equal']}.",
         f"- Split files rebuilt byte for byte: {m['splits_match_training_files']}.",
         f"- Rows rebuilt identically from the raw text as it is today: {rebuilt}.",
         "",
@@ -218,6 +231,8 @@ def main() -> int:
         raise SystemExit(f"splits do not match the training files: {hashes} {rebuilt}")
 
     raw = read_jsonl(args.raw)
+    tokens = token_report(splits, AutoTokenizer.from_pretrained(args.tokenizer), MAX_LENGTH)
+    training_record = json.loads(TRAINING_RECORD.read_text(encoding="utf-8"))
     record = make_record(
         "data_report",
         run_date=date.today().isoformat(),
@@ -249,7 +264,8 @@ def main() -> int:
             "splits": split_facts(splits),
             "near_duplicates": near_duplicates(splits),
             "style_separability": style_separability(splits, SEED),
-            "tokens": token_report(splits, AutoTokenizer.from_pretrained(args.tokenizer), MAX_LENGTH),
+            "tokens": tokens,
+            "training_log_check": training_log_check(tokens, training_record),
             "verbatim": verbatim_check(cleaned.kept, raw),
             "rebuild_from_raw_today": rebuild_check(cleaned.kept, raw),
             "raw_file_today": {
