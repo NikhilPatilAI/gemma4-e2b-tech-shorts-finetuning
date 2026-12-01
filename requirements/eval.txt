@@ -1,0 +1,16 @@
+# Same model stack as training, so base and adapter run on what the adapter was trained with.
+torch==2.11.0
+transformers==5.13.1
+peft==0.19.1
+bitsandbytes==0.49.2
+accelerate==1.14.0
+huggingface_hub==1.23.0
+protobuf==7.35.1
+sentencepiece==0.2.2
+
+# Evaluation only. These were not part of the original run.
+scikit-learn==1.9.1
+datasketch==2.0.0
+
+# Not recorded. The only torchvision release that accepts torch 2.11.0. The processor needs it.
+torchvision==0.26.0
