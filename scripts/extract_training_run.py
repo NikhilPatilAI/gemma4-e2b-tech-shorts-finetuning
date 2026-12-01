@@ -27,9 +27,7 @@ OUTPUT = ROOT / "results" / "training_run_2026-07-13.json"
 
 
 def load_notebook() -> dict:
-    done = subprocess.run(
-        ["git", "show", f"{COMMIT}:{NOTEBOOK}"], cwd=ROOT, capture_output=True, check=True
-    )
+    done = subprocess.run(["git", "show", f"{COMMIT}:{NOTEBOOK}"], cwd=ROOT, capture_output=True, check=True)
     return json.loads(done.stdout.decode("utf-8"))
 
 
