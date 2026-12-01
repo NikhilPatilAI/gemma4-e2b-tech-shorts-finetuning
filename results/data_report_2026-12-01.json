@@ -1,0 +1,398 @@
+{
+  "kind": "data_report",
+  "run_date": "2026-12-01",
+  "git_sha": "46cf927e540473f5f459087884344f782774a088",
+  "model_id": "google/gemma-4-E2B-it",
+  "model_revision": "9dbdf8a839e4e9e0eb56ed80cc8886661d3817cf",
+  "adapter_id": null,
+  "adapter_sha256": null,
+  "decoding": null,
+  "seed": 42,
+  "dataset_sha256": {
+    "train": "140610eb775804665c0bc052a59b7fff156dc1ada842580d1ae2236635c967e2",
+    "validation": "a8d7bc83b3d2c07820ecabcf1662ab40024936069c39a4ba1a5966de0ab95041",
+    "test": "ee3282bef268973944aa6071a3faed36dfbcd8f13f9014c721c8f25d61802e61",
+    "rows": "affe7079630e3af260fa6b19760e69b2806d7249a0128ef26c2a45663b665d1f"
+  },
+  "unknown": {
+    "adapter_id": "No adapter is used. Only the tokenizer is loaded.",
+    "adapter_sha256": "No adapter is used.",
+    "decoding": "No text is generated."
+  },
+  "metrics": {
+    "funnel": {
+      "records_loaded_at_build": 1409,
+      "lines_read": 5000,
+      "bad_lines": 0,
+      "rejected": {}
+    },
+    "splits_match_training_files": true,
+    "overlaps": {
+      "train_vs_validation": {
+        "shared_sources": 0,
+        "shared_scripts": 0
+      },
+      "train_vs_test": {
+        "shared_sources": 0,
+        "shared_scripts": 0
+      },
+      "validation_vs_test": {
+        "shared_sources": 0,
+        "shared_scripts": 0
+      }
+    },
+    "corpus": {
+      "rows": 5000,
+      "sources": 1199,
+      "distinct_bodies": 1199,
+      "sources_where_all_styles_share_one_body": 1199,
+      "sources_by_platform": {
+        "reddit": 125,
+        "youtube_shorts": 1074
+      },
+      "rows_by_platform": {
+        "reddit": 500,
+        "youtube_shorts": 4500
+      },
+      "variants_per_source": {
+        "4": 995,
+        "5": 204
+      },
+      "creators": 95,
+      "distinct_strings_per_style": {
+        "contrarian_warning": {
+          "hook_prefix": 1,
+          "payoff": 1,
+          "cta": 1
+        },
+        "developer_lesson": {
+          "hook_prefix": 1,
+          "payoff": 1,
+          "cta": 1
+        },
+        "founder_story": {
+          "hook_prefix": 1,
+          "payoff": 1,
+          "cta": 1
+        },
+        "listicle_breakdown": {
+          "hook_prefix": 1,
+          "payoff": 1,
+          "cta": 1
+        },
+        "proof_first_explainer": {
+          "hook_prefix": 1,
+          "payoff": 1,
+          "cta": 1
+        }
+      },
+      "distinct_visual_direction_values": 1,
+      "distinct_target_length_lines": 1,
+      "rows_where_first_beat_repeats_hook": 5000,
+      "rows_ending_before_50_seconds": 371,
+      "rows_whose_last_beat_is_an_unfinished_sentence": 3210,
+      "rows_with_caption_marks": 625,
+      "rows_with_empty_top_comments_label": 232,
+      "distinct_hashtag_sets": 21,
+      "answer_words": 150.81
+    },
+    "splits": {
+      "splits": {
+        "train": {
+          "rows": 4500,
+          "sources": 1079,
+          "sources_by_platform": {
+            "reddit": 114,
+            "youtube_shorts": 965
+          },
+          "styles": {
+            "contrarian_warning": 1079,
+            "developer_lesson": 1079,
+            "founder_story": 1079,
+            "listicle_breakdown": 184,
+            "proof_first_explainer": 1079
+          },
+          "rows_ending_before_50_seconds": 339
+        },
+        "validation": {
+          "rows": 250,
+          "sources": 59,
+          "sources_by_platform": {
+            "reddit": 7,
+            "youtube_shorts": 52
+          },
+          "styles": {
+            "contrarian_warning": 59,
+            "developer_lesson": 59,
+            "founder_story": 59,
+            "listicle_breakdown": 14,
+            "proof_first_explainer": 59
+          },
+          "rows_ending_before_50_seconds": 20
+        },
+        "test": {
+          "rows": 250,
+          "sources": 61,
+          "sources_by_platform": {
+            "reddit": 4,
+            "youtube_shorts": 57
+          },
+          "styles": {
+            "contrarian_warning": 61,
+            "developer_lesson": 61,
+            "founder_story": 61,
+            "listicle_breakdown": 6,
+            "proof_first_explainer": 61
+          },
+          "rows_ending_before_50_seconds": 12
+        }
+      },
+      "creators_shared_with_train": {
+        "validation": {
+          "shared": 23,
+          "of": 25
+        },
+        "test": {
+          "shared": 17,
+          "of": 19
+        }
+      },
+      "prompts_shared_with_train": {
+        "validation": 0,
+        "test": 0
+      }
+    },
+    "near_duplicates": {
+      "unit": "one body per source",
+      "documents": 1199,
+      "shingle_words": 5,
+      "thresholds": {
+        "0.3": {
+          "pairs_exact": 2,
+          "pairs_exact_crossing_splits": {
+            "train_vs_validation": 0,
+            "train_vs_test": 0,
+            "validation_vs_test": 0
+          },
+          "pairs_found_by_minhash_128": 1
+        },
+        "0.5": {
+          "pairs_exact": 1,
+          "pairs_exact_crossing_splits": {
+            "train_vs_validation": 0,
+            "train_vs_test": 0,
+            "validation_vs_test": 0
+          },
+          "pairs_found_by_minhash_128": 1
+        },
+        "0.8": {
+          "pairs_exact": 0,
+          "pairs_exact_crossing_splits": {
+            "train_vs_validation": 0,
+            "train_vs_test": 0,
+            "validation_vs_test": 0
+          },
+          "pairs_found_by_minhash_128": 0
+        }
+      }
+    },
+    "style_separability": {
+      "full_text": {
+        "correct": 250,
+        "rows": 250
+      },
+      "body_only": {
+        "correct": 59,
+        "rows": 250
+      },
+      "largest_class_rows": 59,
+      "trained_on": "train",
+      "scored_on": "validation"
+    },
+    "tokens": {
+      "train": {
+        "total_tokens": {
+          "rows": 4500,
+          "min": 264,
+          "p50": 406,
+          "p95": 454,
+          "p99": 480,
+          "max": 526,
+          "mean": 389.28,
+          "sum": 1751766,
+          "limit": 1024,
+          "rows_over_limit": 0,
+          "share_over_limit": 0.0
+        },
+        "answer_tokens": {
+          "rows": 4500,
+          "min": 117,
+          "p50": 254,
+          "p95": 295,
+          "p99": 317,
+          "max": 355,
+          "mean": 233.85,
+          "sum": 1052319,
+          "limit": 1024,
+          "rows_over_limit": 0,
+          "share_over_limit": 0.0
+        },
+        "rows_missing_assistant_header": 0,
+        "rows_not_ending_with_end_of_turn": 0,
+        "template_share_of_answer_tokens": {
+          "answer_tokens": 1052319,
+          "template_tokens": 581830,
+          "content_tokens": 470489,
+          "share": 0.5529026844521481
+        }
+      },
+      "validation": {
+        "total_tokens": {
+          "rows": 250,
+          "min": 292,
+          "p50": 413,
+          "p95": 462,
+          "p99": 472,
+          "max": 474,
+          "mean": 394.6,
+          "sum": 98650,
+          "limit": 1024,
+          "rows_over_limit": 0,
+          "share_over_limit": 0.0
+        },
+        "answer_tokens": {
+          "rows": 250,
+          "min": 143,
+          "p50": 259,
+          "p95": 300,
+          "p99": 308,
+          "max": 313,
+          "mean": 238.34,
+          "sum": 59586,
+          "limit": 1024,
+          "rows_over_limit": 0,
+          "share_over_limit": 0.0
+        },
+        "rows_missing_assistant_header": 0,
+        "rows_not_ending_with_end_of_turn": 0,
+        "template_share_of_answer_tokens": {
+          "answer_tokens": 59586,
+          "template_tokens": 32954,
+          "content_tokens": 26632,
+          "share": 0.5530493740140301
+        }
+      },
+      "test": {
+        "total_tokens": {
+          "rows": 250,
+          "min": 293,
+          "p50": 403,
+          "p95": 460,
+          "p99": 469,
+          "max": 471,
+          "mean": 393.54,
+          "sum": 98384,
+          "limit": 1024,
+          "rows_over_limit": 0,
+          "share_over_limit": 0.0
+        },
+        "answer_tokens": {
+          "rows": 250,
+          "min": 144,
+          "p50": 253,
+          "p95": 300,
+          "p99": 306,
+          "max": 309,
+          "mean": 237.79,
+          "sum": 59448,
+          "limit": 1024,
+          "rows_over_limit": 0,
+          "share_over_limit": 0.0
+        },
+        "rows_missing_assistant_header": 0,
+        "rows_not_ending_with_end_of_turn": 0,
+        "template_share_of_answer_tokens": {
+          "answer_tokens": 59448,
+          "template_tokens": 32763,
+          "content_tokens": 26685,
+          "share": 0.5511203068227695
+        }
+      },
+      "all": {
+        "total_tokens": {
+          "rows": 5000,
+          "min": 264,
+          "p50": 407,
+          "p95": 456,
+          "p99": 479,
+          "max": 526,
+          "mean": 389.76,
+          "sum": 1948800,
+          "limit": 1024,
+          "rows_over_limit": 0,
+          "share_over_limit": 0.0
+        },
+        "answer_tokens": {
+          "rows": 5000,
+          "min": 117,
+          "p50": 254,
+          "p95": 296,
+          "p99": 314,
+          "max": 355,
+          "mean": 234.27,
+          "sum": 1171353,
+          "limit": 1024,
+          "rows_over_limit": 0,
+          "share_over_limit": 0.0
+        },
+        "rows_missing_assistant_header": 0,
+        "rows_not_ending_with_end_of_turn": 0,
+        "template_share_of_answer_tokens": {
+          "answer_tokens": 1171353,
+          "template_tokens": 647547,
+          "content_tokens": 523806,
+          "share": 0.5528196880018236
+        }
+      }
+    },
+    "training_log_check": {
+      "train_tokens_measured": 1751766,
+      "train_tokens_logged": 1751766,
+      "equal": true
+    },
+    "verbatim": {
+      "distinct_beats": 4635,
+      "found_word_for_word_in_source": 4601
+    },
+    "rebuild_from_raw_today": {
+      "rows": 5000,
+      "identical": 4988,
+      "source_missing": 0
+    },
+    "raw_file_today": {
+      "records_loaded": 2440,
+      "rejected_not_english_or_too_short": 251,
+      "sources_eligible": 2189,
+      "variants_built": 10945,
+      "rows_selected": 5000,
+      "records_with_encoding_damage": 0,
+      "note": "Not the training snapshot. The raw file grew after the corpus was built."
+    }
+  },
+  "details": {
+    "tokenizer_sha256": {
+      "tokenizer.json": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokenizer_config.json": "90c3a3ba5bf53818383a58e1a776cbcacd2a038d4812eaa373e1522f2d06f3df",
+      "chat_template.jinja": "2f1b4d75d067bae3fe44e676721c7f077d243bc007156cb9c2f8b5836613d082"
+    },
+    "versions": {
+      "transformers": "5.13.1",
+      "tokenizers": "0.22.2",
+      "jinja2": "3.1.6",
+      "scikit-learn": "1.9.1",
+      "datasketch": "2.0.0",
+      "numpy": "2.5.5"
+    },
+    "python": "3.13.12"
+  }
+}
