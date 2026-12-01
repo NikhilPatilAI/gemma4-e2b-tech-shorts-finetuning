@@ -1,3 +1,7 @@
 # Lint and CPU unit tests. No torch and no model download.
 pytest==9.2.0
 ruff==0.17.6
+
+# Used by the data pipeline tests.
+scikit-learn==1.9.1
+datasketch==2.0.0
