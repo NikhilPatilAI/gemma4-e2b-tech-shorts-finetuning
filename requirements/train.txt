@@ -19,5 +19,5 @@ accelerate==1.14.0
 huggingface_hub==1.23.0
 sentencepiece==0.2.2
 
-# Not recorded. The only torchvision release that accepts torch 2.11.0. The processor needs it.
+# Not recorded. Preinstalled with torch 2.11.0 in the Colab 2026.07 runtime. The processor needs it.
 torchvision==0.26.0
