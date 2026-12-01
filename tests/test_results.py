@@ -86,3 +86,12 @@ def test_every_committed_result_is_complete():
         record = json.loads(path.read_text(encoding="utf-8"))
         for field in REQUIRED_FIELDS:
             assert record[field] is not None or record["unknown"].get(field), f"{path.name}: {field}"
+
+
+def test_data_report_markdown_is_generated_from_the_json():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from data_report import to_markdown
+
+    for path in (ROOT / "results").glob("data_report_*.json"):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        assert path.with_suffix(".md").read_text(encoding="utf-8") == to_markdown(record)
