@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shorts-ft"
+version = "0.1.0"
+description = "Data, training, evaluation, and inference code for a Gemma 4 E2B QLoRA adapter"
+readme = "README.md"
+requires-python = ">=3.11"
+# The core package is pure Python. Model libraries are pinned in requirements/train.txt and eval.txt.
+dependencies = []
+
+[tool.setuptools.packages.find]
+include = ["shorts_ft*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["RUF001"]
