@@ -24,3 +24,6 @@ results/private/
 
 # Working log, local only.
 PROGRESS.md
+
+# Local tokenizer cache.
+/.hf_cache/
