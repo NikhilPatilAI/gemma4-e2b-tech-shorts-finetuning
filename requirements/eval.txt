@@ -12,5 +12,5 @@ sentencepiece==0.2.2
 scikit-learn==1.9.1
 datasketch==2.0.0
 
-# Not recorded. The only torchvision release that accepts torch 2.11.0. The processor needs it.
+# Not recorded. Preinstalled with torch 2.11.0 in the Colab 2026.07 runtime. The processor needs it.
 torchvision==0.26.0
