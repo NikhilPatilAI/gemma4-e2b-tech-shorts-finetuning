@@ -1,0 +1,86 @@
+{
+  "kind": "training_run",
+  "run_date": "2026-07-13",
+  "git_sha": null,
+  "model_id": "google/gemma-4-E2B-it",
+  "model_revision": null,
+  "adapter_id": "Google Drive: gemma4_viral_tech/full_final_adapter",
+  "adapter_sha256": null,
+  "decoding": null,
+  "seed": 42,
+  "dataset_sha256": {
+    "train": "140610eb775804665c0bc052a59b7fff156dc1ada842580d1ae2236635c967e2",
+    "validation": "a8d7bc83b3d2c07820ecabcf1662ab40024936069c39a4ba1a5966de0ab95041",
+    "test": "ee3282bef268973944aa6071a3faed36dfbcd8f13f9014c721c8f25d61802e61"
+  },
+  "unknown": {
+    "git_sha": "The repo did not exist at training time. The notebook was committed on 2026-07-16.",
+    "model_revision": "The notebook did not pin or print a revision. Commit dates on the model repo point to 9dbdf8a839e4, the last commit before 2026-07-13.",
+    "adapter_sha256": "The adapter file has not been hashed yet.",
+    "decoding": "No text was generated for these metrics."
+  },
+  "metrics": {
+    "evaluations_on_validation": [
+      {
+        "step": 100,
+        "training_loss": 1.365444,
+        "validation_loss": 1.419179,
+        "entropy": 1.344223,
+        "num_tokens": 624150.0,
+        "mean_token_accuracy": 0.73084
+      },
+      {
+        "step": 200,
+        "training_loss": 1.24614,
+        "validation_loss": 1.399011,
+        "entropy": 1.292937,
+        "num_tokens": 1246482.0,
+        "mean_token_accuracy": 0.733878
+      },
+      {
+        "step": 282,
+        "training_loss": 1.26146,
+        "validation_loss": 1.398478,
+        "entropy": 1.279214,
+        "num_tokens": 1751766.0,
+        "mean_token_accuracy": 0.734018
+      }
+    ],
+    "final_validation": {
+      "eval_loss": 1.3984780311584473,
+      "eval_entropy": 1.2792143746316433,
+      "eval_num_tokens": 1751766.0,
+      "eval_mean_token_accuracy": 0.7340178062915802
+    },
+    "train": {
+      "train_runtime": 15407.5412,
+      "train_samples_per_second": 0.292,
+      "train_steps_per_second": 0.018,
+      "total_flos": 2.016203910099763e+16,
+      "train_loss": 1.5075023994378165,
+      "epoch": 1.0
+    },
+    "validation_rows": 250,
+    "train_rows": 4500
+  },
+  "details": {
+    "source": "saved output of Gemma4_E2B_Colab_Training.ipynb at commit e3ad584, cells 2, 5, 8, 18, 20, 24",
+    "dataset_sha256_basis": "Hashes of the local split files. The notebook did not print hashes.",
+    "gpu": "Tesla T4",
+    "gpu_vram_gb_printed": 14.6,
+    "dtype_printed": "torch.bfloat16",
+    "versions_printed": {
+      "torch": "2.11.0+cu128",
+      "transformers": "5.13.1",
+      "datasets": "5.0.0",
+      "peft": "0.19.1",
+      "trl": "1.8.0",
+      "bitsandbytes": "0.49.2"
+    },
+    "trainable_params": 24158208,
+    "all_params": 4652727552,
+    "lora_target_modules": 205,
+    "test_split_evaluated": false,
+    "base_model_evaluated": false
+  }
+}
