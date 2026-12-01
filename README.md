@@ -99,7 +99,7 @@ reduced unsupported technology claims.
 
 ## Run the notebook
 
-1. Open [`Gemma4_E2B_Colab_Training.ipynb`](Gemma4_E2B_Colab_Training.ipynb)
+1. Open [`Gemma4_E2B_Colab_Training.ipynb`](notebooks/Gemma4_E2B_Colab_Training.ipynb)
    in Google Colab.
 2. Select a GPU runtime.
 3. Add a Colab secret named `HF_TOKEN`; never paste the token into a cell.
