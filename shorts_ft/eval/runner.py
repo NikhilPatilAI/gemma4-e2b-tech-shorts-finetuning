@@ -32,6 +32,7 @@ def _row(item: Any, arm: str, result: dict[str, Any]) -> dict[str, Any]:
         "index": item.index,
         "cluster": getattr(item, "cluster", None),
         "style": getattr(item, "style", None),
+        "topic_id": getattr(item, "topic_id", None),
         **result,
     }
 

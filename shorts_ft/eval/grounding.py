@@ -7,7 +7,9 @@ Only the brief differs between the two prompts.
 
 import json
 from collections import Counter
+from collections.abc import Callable
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 from shorts_ft.prompts import build_messages
@@ -81,3 +83,18 @@ def summarize_claims(claims: list[dict[str, str]]) -> dict[str, Any]:
         "flagged": flagged,
         "has_flagged": flagged > 0,
     }
+
+
+def grounding_items() -> list[SimpleNamespace]:
+    """One item per topic. The topic id is the cluster, because each topic is one independent unit."""
+    return [
+        SimpleNamespace(index=k, cluster=topic["id"], topic_id=topic["id"], topic=topic)
+        for k, topic in enumerate(load_topics())
+    ]
+
+
+def messages_for(condition: str) -> Callable[[Any, str], list[dict[str, str]]]:
+    """Message builder for the runner. condition is "with" or "without" the fact brief."""
+    if condition not in ("with", "without"):
+        raise ValueError("condition must be 'with' or 'without'")
+    return lambda item, arm: grounding_messages(item.topic, condition == "with")
