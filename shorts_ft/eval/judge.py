@@ -143,11 +143,69 @@ def _load(cache: Path) -> dict[int, dict[str, Any]]:
     return {row["index"]: row for row in rows}
 
 
-def _ask(judge: JudgeClient, guard: BudgetGuard, system: str, user: str) -> tuple[dict[str, str], JudgeReply]:
+class CallLedger:
+    """Every paid call, written the moment it returns. Used to resume without paying twice and to
+    count spending toward the cap, even when a run stops between the two orders of an item."""
+
+    def __init__(self, path: str | Path) -> None:
+        self.path = Path(path)
+        rows = []
+        if self.path.exists():
+            text = self.path.read_text(encoding="utf-8")
+            rows = [json.loads(line) for line in text.splitlines() if line.strip()]
+        self.rows = {row["key"]: row for row in rows}
+
+    def get(self, key: str) -> tuple[JudgeReply, float] | None:
+        row = self.rows.get(key)
+        if row is None:
+            return None
+        reply = JudgeReply(
+            text=row["text"],
+            input_tokens=row["input_tokens"],
+            output_tokens=row["output_tokens"],
+            model=row["model"],
+            reasoning_tokens=row.get("reasoning_tokens", 0),
+        )
+        return reply, row["cost_usd"]
+
+    def add(self, key: str, reply: JudgeReply, cost: float) -> None:
+        row = {
+            "key": key,
+            "text": reply.text,
+            "input_tokens": reply.input_tokens,
+            "output_tokens": reply.output_tokens,
+            "reasoning_tokens": reply.reasoning_tokens,
+            "model": reply.model,
+            "cost_usd": cost,
+        }
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.path.open("a", encoding="utf-8", newline="\n") as handle:
+            handle.write(json.dumps(row) + "\n")
+        self.rows[key] = row
+
+
+def ask(
+    judge: JudgeClient,
+    guard: BudgetGuard,
+    ledger: CallLedger,
+    key: str,
+    system: str,
+    user: str,
+    schema: dict[str, Any] = VERDICT_SCHEMA,
+    name: str = "verdict",
+) -> tuple[JudgeReply, float]:
+    """Return the recorded answer if this call was already paid. Otherwise pay for it and record it."""
+    recorded = ledger.get(key)
+    if recorded is not None:
+        return recorded
     guard.check()
-    reply = judge.complete(system, user, VERDICT_SCHEMA)
-    guard.charge(reply)
-    return parse_verdict(reply.text), reply
+    if name == "verdict":
+        reply = judge.complete(system, user, schema)
+    else:
+        reply = judge.complete(system, user, schema, name=name)
+    cost = guard.charge(reply)
+    ledger.add(key, reply, cost)
+    return reply, cost
 
 
 def run_pairwise(
@@ -157,26 +215,30 @@ def run_pairwise(
     judge: JudgeClient,
     guard: BudgetGuard,
     cache: Path,
+    ledger: CallLedger | None = None,
 ) -> list[dict[str, Any]]:
     """Judge every item in both orders. Finished items are read from `cache` instead of paid again."""
     check_judge_family(judge.model)
     cache = Path(cache)
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    ledger = ledger or CallLedger(cache.parent / "calls.jsonl")
     done = _load(cache)
     for item in items:
         if item.index in done:
             continue
-        first, first_reply = _ask(
-            judge,
-            guard,
-            *build_pairwise_prompt(item.prompt, focus_texts[item.index], other_texts[item.index]),
-        )
-        second, second_reply = _ask(
-            judge,
-            guard,
-            *build_pairwise_prompt(item.prompt, other_texts[item.index], focus_texts[item.index]),
-        )
+        focus, other = focus_texts[item.index], other_texts[item.index]
+        answers = [
+            ask(
+                judge,
+                guard,
+                ledger,
+                f"{cache.stem}:{item.index}:{order}",
+                *build_pairwise_prompt(item.prompt, a, b),
+            )
+            for order, (a, b) in enumerate(((focus, other), (other, focus)))
+        ]
+        first, second = (parse_verdict(reply.text) for reply, _ in answers)
         outcome, agree = combine_orders(first["overall"], second["overall"])
-        replies = (first_reply, second_reply)
         row = {
             "index": item.index,
             "cluster": item.cluster,
@@ -184,11 +246,11 @@ def run_pairwise(
             "orders_agree": agree,
             "criteria": {name: combine_orders(first[name], second[name])[0] for name in CRITERIA},
             "verdicts": [first, second],
-            "input_tokens": sum(r.input_tokens for r in replies),
-            "output_tokens": sum(r.output_tokens for r in replies),
-            "reasoning_tokens": sum(r.reasoning_tokens for r in replies),
-            "cost_usd": sum(guard.cost(r) for r in replies),
-            "judge_model": first_reply.model,
+            "input_tokens": sum(reply.input_tokens for reply, _ in answers),
+            "output_tokens": sum(reply.output_tokens for reply, _ in answers),
+            "reasoning_tokens": sum(reply.reasoning_tokens for reply, _ in answers),
+            "cost_usd": sum(cost for _, cost in answers),
+            "judge_model": answers[0][0].model,
         }
         with cache.open("a", encoding="utf-8", newline="\n") as handle:
             handle.write(json.dumps(row) + "\n")
