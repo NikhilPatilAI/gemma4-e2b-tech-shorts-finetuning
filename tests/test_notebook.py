@@ -52,3 +52,13 @@ def test_every_package_import_exists(path):
 def test_training_notebook_starts_in_smoke_mode():
     path = next(p for p in NOTEBOOKS if p.name == "Gemma4_E2B_Colab_Training.ipynb")
     assert any('RUN_MODE = "smoke"' in source for source in code_cells(path))
+
+
+def test_eval_notebook_starts_with_a_validation_smoke_test_and_guards_the_test_split():
+    path = next(p for p in NOTEBOOKS if p.name == "Gemma4_E2B_Eval.ipynb")
+    sources = "\n".join(code_cells(path))
+    assert 'SPLIT = "validation"' in sources
+    assert "N_PROMPTS = 10" in sources
+    assert "The test split runs in full or not at all." in sources
+    assert "The test split was already run." in sources
+    assert "RUN_GROUNDING = False" in sources
