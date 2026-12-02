@@ -55,3 +55,11 @@ def test_bad_inputs_fail():
         cluster_bootstrap([1], ["a", "b"], n_boot=10, seed=0)
     with pytest.raises(ValueError):
         outcome_rates(["maybe"], ["a"], n_boot=10, seed=0)
+
+
+def test_95_percent_interval_has_the_expected_width():
+    # 100 independent clusters of a fair coin: the standard error is 0.05, so the 95% interval is
+    # about 0.2 wide. A 50% interval would be about 0.07 wide.
+    values = [float(i % 2) for i in range(100)]
+    result = cluster_bootstrap(values, [str(i) for i in range(100)], n_boot=4000, seed=0)
+    assert 0.16 < result["high"] - result["low"] < 0.24

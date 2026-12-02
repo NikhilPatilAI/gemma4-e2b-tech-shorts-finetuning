@@ -181,3 +181,16 @@ def test_foundry_client_needs_the_key_variable(monkeypatch):
     monkeypatch.delenv("MISSING_JUDGE_KEY", raising=False)
     with pytest.raises(RuntimeError, match="MISSING_JUDGE_KEY"):
         FoundryJudge("https://example.invalid", "gpt-6-sol", "MISSING_JUDGE_KEY", client=object())
+
+
+def test_resume_after_a_stop_between_orders_pays_only_for_the_missing_call(tmp_path):
+    items, adapter, other = items_and_texts()
+    cache = tmp_path / "judge.jsonl"
+    first = FakeJudge(lambda user: "A")
+    # 0.0012 per call: three calls fit under 0.004, the fourth would not.
+    with pytest.raises(BudgetExceeded):
+        run_pairwise(items, adapter, other, first, BudgetGuard(0.004, Pricing(1, 1)), cache)
+    assert len(first.calls) == 3
+    second = FakeJudge(lambda user: "A")
+    run_pairwise(items, adapter, other, second, BudgetGuard(10, Pricing(1, 1)), cache)
+    assert len(second.calls) == 5  # the second order of item 1, then two calls each for items 2 and 3

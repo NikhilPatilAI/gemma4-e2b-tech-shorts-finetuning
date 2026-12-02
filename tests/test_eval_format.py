@@ -91,3 +91,24 @@ def test_reference_that_ends_early_fails_only_the_duration_rule():
 def test_empty_output_fails_everything():
     result = check_format("", 50)
     assert not any(result.strict.values()) and not any(result.lenient.values())
+
+
+def test_strict_duration_allows_10_percent_and_lenient_20():
+    result = check_format(GOOD.replace("35-50s", "35-58s"), 50)
+    assert not result.strict["duration_in_range"]
+    assert result.lenient["duration_in_range"]
+    assert check_format(GOOD.replace("35-50s", "35-55s"), 50).strict["duration_in_range"]
+
+
+def test_strict_beats_must_start_at_zero():
+    shifted = GOOD.replace("0-3s: Prefix", "1-3s: Prefix")
+    assert [name for name, ok in check_format(shifted, 50).strict.items() if not ok] == [
+        "beats_contiguous_from_zero"
+    ]
+
+
+def test_strict_hashtags_allow_at_most_five():
+    six = GOOD.replace("#developer #tech", "#a #b #c #d #e #f")
+    five = GOOD.replace("#developer #tech", "#a #b #c #d #e")
+    assert not check_format(six, 50).strict["hashtags_valid"]
+    assert check_format(five, 50).strict["hashtags_valid"]
