@@ -40,30 +40,35 @@ def hook_without_topic(hook: str, topic: str) -> str:
     return _normalize(re.sub(re.escape(topic.strip()), " ", hook, flags=re.IGNORECASE))
 
 
-def self_bleu(texts: list[str], max_n: int = 4) -> float:
-    """Mean BLEU of each text against all the others. Higher means more alike.
+def self_bleu(texts: list[str], max_n: int = 4, groups: list | None = None) -> float:
+    """Mean BLEU of each text against the texts of other groups. Higher means more alike.
 
-    BLEU-4 with uniform weights, clipped counts against the best other text, method 1 smoothing
-    (a zero match count becomes 0.1), and the brevity penalty from the closest other length.
+    BLEU-4 with uniform weights, clipped counts against the best text of another group, method 1
+    smoothing (a zero match count becomes 0.1), and the brevity penalty from the closest length in
+    another group. Pass the topic as the group: style variants of one topic share a body, and
+    comparing them would measure that, not repetition across topics.
     """
-    if len(texts) < 2:
-        raise ValueError("self-BLEU needs at least two texts")
+    groups = list(range(len(texts))) if groups is None else list(groups)
+    if len(groups) != len(texts):
+        raise ValueError("one group per text")
+    if len(set(groups)) < 2:
+        raise ValueError("self-BLEU needs texts from at least two groups")
     tokens = [words(text) for text in texts]
-    best: list[dict[tuple[str, ...], tuple[int, int, int]]] = []
+    best: list[dict[tuple[str, ...], tuple[int, object, int]]] = []
     for n in range(1, max_n + 1):
-        top: dict[tuple[str, ...], tuple[int, int, int]] = {}
-        for index, doc in enumerate(tokens):
+        per_group: dict[tuple[str, ...], dict[object, int]] = {}
+        for doc, group in zip(tokens, groups, strict=True):
             for gram, count in Counter(_grams(doc, n)).items():
-                first, owner, second = top.get(gram, (0, -1, 0))
-                if count > first:
-                    top[gram] = (count, index, first)
-                else:
-                    top[gram] = (first, owner, max(second, count))
+                seen = per_group.setdefault(gram, {})
+                seen[group] = max(seen.get(group, 0), count)
+        top: dict[tuple[str, ...], tuple[int, object, int]] = {}
+        for gram, by_group in per_group.items():
+            ranked = sorted(by_group.items(), key=lambda item: -item[1])
+            top[gram] = (ranked[0][1], ranked[0][0], ranked[1][1] if len(ranked) > 1 else 0)
         best.append(top)
-    lengths = sorted(len(doc) for doc in tokens)
 
     scores = []
-    for index, doc in enumerate(tokens):
+    for doc, group in zip(tokens, groups, strict=True):
         log_sum = 0.0
         for n in range(1, max_n + 1):
             counts = Counter(_grams(doc, n))
@@ -71,10 +76,9 @@ def self_bleu(texts: list[str], max_n: int = 4) -> float:
             matched = 0
             for gram, count in counts.items():
                 first, owner, second = best[n - 1][gram]
-                matched += min(count, second if owner == index else first)
+                matched += min(count, second if owner == group else first)
             log_sum += math.log((matched or SMOOTHING_EPSILON) / max(total, 1))
-        others = lengths[:]
-        others.remove(len(doc))
+        others = sorted(len(other) for other, g in zip(tokens, groups, strict=True) if g != group)
         position = bisect_left(others, len(doc))
         candidates = others[max(0, position - 1) : position + 1]
         closest = min(candidates, key=lambda length: (abs(length - len(doc)), length))

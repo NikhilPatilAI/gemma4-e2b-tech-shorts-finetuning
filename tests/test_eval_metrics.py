@@ -115,3 +115,14 @@ def test_copy_stats_find_long_word_for_word_runs():
         "copied_share": 0.0,
         "longest_copied_words": 0,
     }
+
+
+def test_self_bleu_ignores_texts_from_the_same_group():
+    texts = ["a b c d e f", "a b c d e f", "v w x y z q"]
+    assert self_bleu(texts) > 0.5  # the two identical texts match each other
+    assert self_bleu(texts, groups=["t1", "t1", "t2"]) < 0.05  # only other topics count
+
+
+def test_self_bleu_needs_two_groups():
+    with pytest.raises(ValueError):
+        self_bleu(["a b", "c d"], groups=["t", "t"])

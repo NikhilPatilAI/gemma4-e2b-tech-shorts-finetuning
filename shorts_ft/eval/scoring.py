@@ -103,8 +103,8 @@ def score_arm(
             "duplicate_hook_without_topic_rate": duplicate_rate(
                 [hook_without_topic(hook, item.topic) for hook, item in zip(hooks, items, strict=True)]
             ),
-            "self_bleu": self_bleu(texts) if len(texts) > 1 else None,
-            "body_self_bleu": self_bleu(bodies) if len(bodies) > 1 else None,
+            "self_bleu": self_bleu(texts, groups=clusters) if len(set(clusters)) > 1 else None,
+            "body_self_bleu": self_bleu(bodies, groups=clusters) if len(set(clusters)) > 1 else None,
         },
         "copying": {
             "rows_with_copied_8gram": rate("has_copied_8gram"),
