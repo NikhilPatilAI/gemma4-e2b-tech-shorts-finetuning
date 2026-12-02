@@ -8,6 +8,9 @@ MODEL_ID = "google/gemma-4-E2B-it"
 MODEL_REVISION = "9dbdf8a839e4e9e0eb56ed80cc8886661d3817cf"
 
 ASSISTANT_HEADER = "<|turn>model\n"
+# From generation_config.json at MODEL_REVISION: <eos>, <turn|>, <|tool_response>. Pad is <pad>.
+STOP_TOKEN_IDS = (1, 106, 50)
+PAD_TOKEN_ID = 0
 MAX_LENGTH = 1024
 SEED = 42
 
