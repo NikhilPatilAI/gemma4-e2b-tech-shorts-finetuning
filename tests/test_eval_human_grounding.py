@@ -90,3 +90,17 @@ def test_claim_summary():
         "flagged": 2,
         "has_flagged": True,
     }
+
+
+def test_grounding_items_and_message_builders():
+    from shorts_ft.eval.grounding import grounding_items, messages_for
+
+    items = grounding_items()
+    assert [item.index for item in items] == list(range(30))
+    assert items[0].cluster == items[0].topic_id == load_topics()[0]["id"]
+    with_brief = messages_for("with")(items[0], "adapter")
+    without = messages_for("without")(items[0], "adapter")
+    assert with_brief == grounding_messages(items[0].topic, True)
+    assert without == grounding_messages(items[0].topic, False)
+    with pytest.raises(ValueError):
+        messages_for("maybe")
