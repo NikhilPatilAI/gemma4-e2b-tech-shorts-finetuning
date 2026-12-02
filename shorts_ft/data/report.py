@@ -72,38 +72,45 @@ def template_char_mask(answer: str, title: str) -> list[bool]:
     return mask
 
 
-def _token_counts(row: Row, tokenizer: Any, header_ids: list[int]) -> dict[str, Any]:
-    messages = to_conversation(row)["messages"]
-    # Same call as the training collator: render, strip, tokenize with default settings.
+def encode_for_training(tokenizer: Any, messages: list[dict[str, str]]) -> tuple[str, list[int], list]:
+    """Render and tokenize exactly as the training collator did: template, strip, default settings."""
     text = tokenizer.apply_chat_template(
         messages, tokenize=False, add_generation_prompt=False, enable_thinking=False
     ).strip()
     encoded = tokenizer(text, return_offsets_mapping=True)
-    ids, offsets = list(encoded["input_ids"]), encoded["offset_mapping"]
+    return text, list(encoded["input_ids"]), list(encoded["offset_mapping"])
+
+
+def answer_token_template_flags(
+    text: str, offsets: list, labels: list[int], answer: str, title: str
+) -> list[bool]:
+    """For each trained token, True when the prompt and the style template already determine it."""
+    start = text.index(ASSISTANT_HEADER) + len(ASSISTANT_HEADER)
+    if text[start:] != answer + END_OF_TURN:
+        raise ValueError("the chat template changed the answer text")
+    determined = [True] * start + template_char_mask(answer, title) + [True] * len(END_OF_TURN)
+    return [
+        not any(not determined[i] and not text[i].isspace() for i in range(a, b))
+        for label, (a, b) in zip(labels, offsets, strict=True)
+        if label != IGNORE_INDEX
+    ]
+
+
+def _token_counts(row: Row, tokenizer: Any, header_ids: list[int]) -> dict[str, Any]:
+    messages = to_conversation(row)["messages"]
+    text, ids, offsets = encode_for_training(tokenizer, messages)
     result: dict[str, Any] = {"total": len(ids), "ends_turn": text[slice(*offsets[-1])] == END_OF_TURN}
     try:
         labels = mask_prompt(ids, [1] * len(ids), header_ids)
     except HeaderNotFoundError:
         return result | {"missing_header": True}
-
-    answer = messages[2]["content"]
-    start = text.index(ASSISTANT_HEADER) + len(ASSISTANT_HEADER)
-    if text[start:] != answer + END_OF_TURN:
-        raise ValueError("the chat template changed the answer text")
-    determined = [True] * start + template_char_mask(answer, row["title"]) + [True] * len(END_OF_TURN)
-    template = content = 0
-    for label, (a, b) in zip(labels, offsets, strict=True):
-        if label == IGNORE_INDEX:
-            continue
-        if any(not determined[i] and not text[i].isspace() for i in range(a, b)):
-            content += 1
-        else:
-            template += 1
+    flags = answer_token_template_flags(text, offsets, labels, messages[2]["content"], row["title"])
+    template = sum(flags)
     return result | {
         "missing_header": False,
-        "answer": template + content,
+        "answer": len(flags),
         "template": template,
-        "content": content,
+        "content": len(flags) - template,
     }
 
 
