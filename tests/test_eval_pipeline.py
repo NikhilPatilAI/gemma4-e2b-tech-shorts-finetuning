@@ -73,9 +73,9 @@ class FakeJudge:
         if name == "claims":
             text = json.dumps({"claims": [{"text": "x", "label": "unsupported"}]})
         else:
-            # Prefer whichever script has more words in its body: the reference text here.
-            a, b = user.split("<script_b>")
-            choice = "A" if len(a) > len(b) else "B"
+            # Prefer the script that is not the generic template, wherever it is shown.
+            script_a = user.split("<script_a>")[1].split("</script_a>")[0]
+            choice = "B" if "Here is what changed and why it matters." in script_a else "A"
             names = ("hook", "structure_timing", "style", "clarity", "factual_caution", "overall")
             text = json.dumps({name: choice for name in names} | {"reason": "r"})
         return JudgeReply(text=text, input_tokens=1000, output_tokens=100, model=self.model)
@@ -96,9 +96,8 @@ def test_record_holds_every_required_field_and_no_text(run):
     record = run_record(load_run(run_dir, split_dir), scoring_git_sha="c" * 40, n_boot=200)
     metrics = record["metrics"]
     assert set(metrics["arms"]) == {"adapter", "base", "template", "reference"}
-    assert (
-        metrics["comparisons"]["adapter_vs_base"]["strict_pass"]["point"] < 0
-    )  # reference text fails strict sometimes
+    # Both arms here follow the trained layout, so the paired difference is exactly zero.
+    assert metrics["comparisons"]["adapter_vs_base"]["strict_pass"]["point"] == 0.0
     assert metrics["judge"]["adapter_vs_base"]["overall"]["win"]["point"] == 1.0
     assert metrics["loss"]["adapter"]["template"]["accuracy"] == 1.0
     assert record["details"]["scoring_git_sha"] == "c" * 40
