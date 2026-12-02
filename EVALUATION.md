@@ -59,7 +59,7 @@ interval lies above the loss rate interval).
 | Speaking time | Spoken words in the beats at 2.5 words per second. Share within 20% of the requested length. |
 | Style | TF-IDF (1-2 grams) plus logistic regression, trained on the train references. Reported twice: on the full text, and on the body only (beats without the one that repeats the hook). On this data the full text version mostly detects the three template strings. The classifier's accuracy on the references of the split is the ceiling. |
 | Template strings | Share of outputs that use the requested style's exact hook prefix, payoff, and call to action. |
-| Diversity | Distinct 1-grams and 2-grams, the share of repeated hooks with the topic removed, and self-BLEU (BLEU-4, method 1 smoothing) on full text and on bodies. |
+| Diversity | Distinct 1-grams and 2-grams, the share of repeated hooks with the topic removed, and self-BLEU (BLEU-4, method 1 smoothing) on full text and on bodies. Self-BLEU compares each text only with texts of other topics, because the style variants of one topic share a body. |
 | Copying | Share of outputs whose body has an 8-word run that also appears in a train reference body. The train targets are copied captions, so this checks for memorization. |
 | Loss | Loss, perplexity, and token accuracy on the reference answers, masked as in training. Split into tokens the prompt and template already determine and content tokens. On the full validation split the adapter's row mean loss must reproduce the logged 1.3985 (a check of the scorer, not a result). |
 
@@ -101,3 +101,9 @@ If the difference interval includes zero, the README sentence is removed.
 3. Full validation run (loss check against 1.3985).
 4. One full test run. Judge, human check, grounding.
 5. Report every number, including the ones that went the wrong way.
+
+## Changes to this protocol
+
+- 2026-12-02, before any model output was scored: self-BLEU now compares a text only with texts of
+  other topics. A dry run of the reference arm on validation gave 0.979, because every reference has a
+  style twin with the same body. With topics as groups it gives 0.368 on full text and 0.051 on bodies.
