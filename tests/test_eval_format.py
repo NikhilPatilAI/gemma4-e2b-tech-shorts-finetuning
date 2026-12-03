@@ -112,3 +112,25 @@ def test_strict_hashtags_allow_at_most_five():
     five = GOOD.replace("#developer #tech", "#a #b #c #d #e")
     assert not check_format(six, 50).strict["hashtags_valid"]
     assert check_format(five, 50).strict["hashtags_valid"]
+
+
+PRODUCTION = (
+    "Here is the script:\n\n### Script\n\n**[0:00 - 0:03] HOOK (High energy)**\n\n"
+    "**(Visual: a quick shot of a pretend gadget.)**\n\n"
+    "**VOICEOVER (Fast):** Stop buying the pretend gadget today.\n\n"
+    "**[0:03 - 0:10] THE SETUP**\n\n[On-screen text: invented numbers]\n\n"
+    "**VOICEOVER:** Here is what the invented test showed us.\n\n"
+    "### Timing Breakdown\n\n| Time | Action |\n|---|---|\n| 0:00 | Hook |\n"
+)
+
+
+def test_beat_text_includes_spoken_lines_below_the_timestamp():
+    beats = parse_lenient(PRODUCTION).beats
+    assert [(b.start, b.end) for b in beats] == [(0, 3), (3, 10)]
+    assert beats[0].text == "HOOK (High energy) Stop buying the pretend gadget today."
+    assert beats[1].text == "THE SETUP Here is what the invented test showed us."
+
+
+def test_reference_beats_are_unchanged_by_continuation_lines():
+    beats = parse_lenient(GOOD).beats
+    assert [b.text for b in beats] == ["Prefix: Invented topic", "One.", "Two.", "Three.", "Four."]

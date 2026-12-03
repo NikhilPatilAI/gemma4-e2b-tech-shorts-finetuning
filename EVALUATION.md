@@ -110,3 +110,7 @@ If the difference interval includes zero, the README sentence is removed.
   other topics. A dry run of the reference arm on validation gave 0.979, because every reference has a
   style twin with the same body. With topics as groups it gives 0.368 on full text and 0.051 on bodies.
 - 2026-12-03: the owner reviewed and approved the 30 grounding fact briefs, and gave the judge price.
+- 2026-12-03, after the 10 prompt validation smoke test and before any test run: a beat's spoken words
+  now include the lines under its timestamp (stage directions in brackets, tables, and later headings
+  excluded). The base model writes each beat as a timestamp line followed by voiceover lines, so the old
+  rule counted about 60 words for outputs of about 350. Reference scripts are unaffected.

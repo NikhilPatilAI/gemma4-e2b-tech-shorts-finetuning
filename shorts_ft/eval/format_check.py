@@ -94,6 +94,42 @@ def _beat(line: str) -> TimedBeat | None:
     return None
 
 
+_SPEAKER = re.compile(r"^[A-Z][A-Z /]+(?:\s*\([^)]*\))?\s*:\s*")
+
+
+def _spoken(line: str) -> str:
+    """Spoken words of a line under a timestamp. Stage directions, tables, and rules count as none."""
+    text = line.replace("*", "").replace("_", " ").strip()
+    if not text or text.startswith(("(", "[", "|", "---")):
+        return ""
+    return _SPEAKER.sub("", text).strip()
+
+
+def _collect_beats(lines: list[str]) -> list[TimedBeat]:
+    """A beat is its timestamp line plus the spoken lines below it, up to the next beat or heading."""
+    beats: list[TimedBeat] = []
+    parts: list[str] = []
+    current: TimedBeat | None = None
+
+    def close() -> None:
+        if current is not None:
+            beats.append(TimedBeat(current.start, current.end, " ".join(p for p in parts if p)))
+
+    for line in lines:
+        beat = _beat(line)
+        if beat is not None:
+            close()
+            current, parts = beat, [beat.text]
+        elif current is not None:
+            if line.lstrip().startswith("#") or _heading(line):
+                close()
+                current, parts = None, []
+            else:
+                parts.append(_spoken(line))
+    close()
+    return beats
+
+
 def parse_lenient(text: str) -> LenientScript:
     script = LenientScript()
     current: str | None = None
@@ -111,7 +147,7 @@ def parse_lenient(text: str) -> LenientScript:
     script.sections = {name: "\n".join(lines).strip() for name, lines in parts.items()}
 
     beat_lines = script.sections["SCRIPT"].splitlines() if "SCRIPT" in script.sections else text.splitlines()
-    script.beats = [beat for line in beat_lines if (beat := _beat(line))]
+    script.beats = _collect_beats(beat_lines)
     tag_source = script.sections.get("HASHTAGS", text)
     script.hashtags = _TAG.findall(tag_source)
     hook_lines = [line.strip().strip('"') for line in script.sections.get("HOOK", "").splitlines()]
