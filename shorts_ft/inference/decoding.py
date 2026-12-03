@@ -54,5 +54,6 @@ class DecodingConfig:
 
 
 # Fixed before any evaluation run. Greedy, so both models get one deterministic answer per prompt.
-# 640 new tokens is 1.8 times the longest reference answer (355 tokens).
-EVAL_DECODING = DecodingConfig(max_new_tokens=640)
+# 1,024 new tokens. The first choice, 640, cut off the base model on 10 of 10 validation smoke prompts
+# (it writes long production notes), which mixed the cap into its format score. Changed on validation.
+EVAL_DECODING = DecodingConfig(max_new_tokens=1024)

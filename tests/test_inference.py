@@ -50,7 +50,7 @@ def test_settings_can_be_saved_with_results():
 
 def test_evaluation_settings_are_fixed_before_any_run():
     assert EVAL_DECODING.do_sample is False
-    assert EVAL_DECODING.max_new_tokens == 640
+    assert EVAL_DECODING.max_new_tokens == 1024
     assert EVAL_DECODING.repetition_penalty == 1.0
 
 
