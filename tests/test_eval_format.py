@@ -127,10 +127,73 @@ PRODUCTION = (
 def test_beat_text_includes_spoken_lines_below_the_timestamp():
     beats = parse_lenient(PRODUCTION).beats
     assert [(b.start, b.end) for b in beats] == [(0, 3), (3, 10)]
-    assert beats[0].text == "HOOK (High energy) Stop buying the pretend gadget today."
+    # A section label is not spoken. Other labels cannot be told apart from speech and stay.
+    assert beats[0].text == "Stop buying the pretend gadget today."
     assert beats[1].text == "THE SETUP Here is what the invented test showed us."
 
 
 def test_reference_beats_are_unchanged_by_continuation_lines():
     beats = parse_lenient(GOOD).beats
     assert [b.text for b in beats] == ["Prefix: Invented topic", "One.", "Two.", "Three.", "Four."]
+
+
+# Synthetic, shaped like the base model's validation smoke outputs: emoji headings, and the hook,
+# payoff, and call to action written as labels of timed beats.
+LABELLED = (
+    "Here is the script:\n\n### 🎬 **The Script**\n\n**[0:00 - 0:03] HOOK (High energy)**\n\n"
+    "**VOICEOVER:** Stop buying the pretend gadget today.\n\n**[0:03 - 0:35] THE SETUP**\n\n"
+    "**VOICEOVER:** Here is what the invented test showed us.\n\n"
+    "**[0:35 - 0:45] THE PAYOFF (The takeaway)**\n\n**VOICEOVER:** The cheap one did just as well.\n\n"
+    "**[0:45 - 0:50] CALL TO ACTION**\n\n**VOICEOVER:** Follow for more invented tests.\n\n"
+    "### #️⃣ **Hashtags**\n\n#tech #gadgets\n"
+)
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ("### 🎬 **The Script**", "SCRIPT"),
+        ("### 🎬 Script Breakdown", "SCRIPT"),
+        ("### 📢 **Call to Action (CTA)**", "CTA"),
+        ("### #️⃣ **Hashtags**", "HASHTAGS"),
+        ("## 🏷️ Suggested Hashtags", "HASHTAGS"),
+    ],
+)
+def test_markdown_headings_may_carry_emoji_and_a_leading_word(line, name):
+    assert parse_lenient(f"{line}\nbody").order == [name]
+
+
+def test_a_title_that_mentions_a_section_word_later_is_not_a_heading():
+    assert parse_lenient("## ⚡️ Viral-Tech Script: Thermal Paste\nbody").order == []
+
+
+def test_a_line_of_hashtags_is_not_a_heading():
+    assert parse_lenient("#hashtags #script #ai").order == []
+
+
+def test_labelled_beats_count_as_sections_for_the_lenient_check():
+    script = parse_lenient(LABELLED)
+    assert script.order == ["SCRIPT", "HOOK", "PAYOFF", "CTA", "HASHTAGS"]
+    assert script.hook == "Stop buying the pretend gadget today."
+    assert script.hashtags == ["#tech", "#gadgets"]
+    result = check_format(LABELLED, 50)
+    assert result.lenient_pass, result.lenient
+    assert not result.strict_pass
+
+
+def test_a_lowercase_word_at_the_start_of_a_beat_is_not_a_label():
+    script = parse_lenient("SCRIPT:\n0-3s: Hook them early with a story.\n3-50s: Then explain.")
+    assert script.order == ["SCRIPT"]
+    assert script.hook == ""
+
+
+def test_a_payoff_label_before_the_hook_label_is_out_of_order():
+    swapped = LABELLED.replace("] HOOK (High energy)", "] THE PAYOFF").replace(
+        "] THE PAYOFF (The takeaway)", "] HOOK"
+    )
+    assert not check_format(swapped, 50).lenient["sections_in_order"]
+
+
+def test_a_hook_heading_after_the_script_heading_is_still_out_of_order():
+    text = "SCRIPT:\n0-3s: Opening.\n3-50s: Middle.\nHOOK: Late hook.\nPAYOFF: Pay.\nCTA: Act.\nHASHTAGS: #a"
+    assert not check_format(text, 50).lenient["sections_in_order"]
