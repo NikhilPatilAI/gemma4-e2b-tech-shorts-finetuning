@@ -55,7 +55,7 @@ interval lies above the loss rate interval).
 | Metric | Rule |
 |---|---|
 | Strict format | The exact trained layout: `HOOK`, `SCRIPT` with `a-bs:` beats, `PAYOFF`, `CTA`, `HASHTAGS`, nothing else. At least 3 beats, starting at 0, each starting where the last ended. The last beat ends within 10% of the requested length. 2 to 5 unique hashtags. |
-| Lenient format | The five sections in order under any heading style (markdown, synonyms such as "Call to action"). At least 2 timed beats in any common format (`3-10s`, `0:03-0:10`, `(3 - 10 seconds)`) with rising start times. The last beat ends within 20% of the requested length. At least one hashtag. |
+| Lenient format | The five sections in order under any heading style (markdown, emoji, synonyms such as "Call to action", one framing word such as "The Script" or "Suggested Hashtags"). The hook, payoff, and call to action may instead be upper case labels of timed beats (`[0:35 - 0:45] THE PAYOFF`); a hook given that way may come after the SCRIPT heading. At least 2 timed beats in any common format (`3-10s`, `0:03-0:10`, `(3 - 10 seconds)`) with rising start times. The last beat ends within 20% of the requested length. At least one hashtag. |
 | Speaking time | Spoken words in the beats at 2.5 words per second. Share within 20% of the requested length. |
 | Style | TF-IDF (1-2 grams) plus logistic regression, trained on the train references. Reported twice: on the full text, and on the body only (beats without the one that repeats the hook). On this data the full text version mostly detects the three template strings. The classifier's accuracy on the references of the split is the ceiling. |
 | Template strings | Share of outputs that use the requested style's exact hook prefix, payoff, and call to action. |
@@ -117,3 +117,10 @@ If the difference interval includes zero, the README sentence is removed.
 - 2026-12-03, from the same smoke test: the token cap rises from 640 to 1,024. The base model reached 640
   on 10 of 10 prompts, so its format and timing scores partly measured the cap. Run folders now carry
   the cap in their name, so runs with different caps never mix.
+- 2026-12-03, from the second validation smoke test (cap 1,024) and before any test run, approved by the
+  owner: the lenient section rule also reads markdown headings with emoji and one framing word, and
+  upper case section labels on timed beats. The base model passed lenient format on 0 of 10 prompts,
+  yet every output had timed beats and wrote all five parts as `### 🎬 **The Script**`,
+  `**[0:00 - 0:03] HOOK (...)**`, `**[0:35 - 0:45] THE PAYOFF (...)**`, and `### #️⃣ **Hashtags**`. The
+  parser found none of the headings. A section label is no longer counted as spoken words. The strict
+  rule is unchanged.
