@@ -1,5 +1,5 @@
 {
-  "note": "Written for the grounding test on 2026-12-02. Stable textbook facts, chosen so that no answer depends on recent news. Review status: pending review by the project owner.",
+  "note": "Written for the grounding test on 2026-12-02. Stable textbook facts, chosen so that no answer depends on recent news. Reviewed and approved by the project owner on 2026-12-03.",
   "topics": [
     {"id": "http-404", "topic": "What HTTP status code 404 really means", "facts": ["HTTP status code 404 means Not Found.", "Status codes from 400 to 499 are client errors.", "A 404 means the server was reached but has nothing at the requested URL.", "Status codes from 500 to 599 are server errors."]},
     {"id": "git-branches", "topic": "Why Git branches are so cheap", "facts": ["A Git branch is a movable pointer to a commit.", "Creating a branch does not copy the project's files.", "Each Git commit is identified by a hash.", "A merge combines the histories of two branches."]},
