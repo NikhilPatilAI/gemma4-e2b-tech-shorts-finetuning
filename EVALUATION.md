@@ -73,7 +73,9 @@ Reasoning effort low.
   position mean nothing.
 - Every pair is judged twice with the scripts swapped. A win needs both orders to pick the same
   script. Everything else is a tie. The report shows how often the two orders agreed.
-- Total judge spending is capped at $20 for the whole project. Every paid call is written down
+- Total judge spending is capped at $20 for the whole project. The cap uses $2 per million input
+  tokens and $10 per million output tokens, the price the owner gave for the deployment (not yet
+  checked against an invoice). Every paid call is written down
   before the next one, so the cap holds across stopped and resumed runs.
 - Known judge biases: position (handled by the two orders), length (named in the rubric and visible
   in the word counts), and self preference (not a risk here, the judge is from another family).
@@ -107,3 +109,4 @@ If the difference interval includes zero, the README sentence is removed.
 - 2026-12-02, before any model output was scored: self-BLEU now compares a text only with texts of
   other topics. A dry run of the reference arm on validation gave 0.979, because every reference has a
   style twin with the same body. With topics as groups it gives 0.368 on full text and 0.051 on bodies.
+- 2026-12-03: the owner reviewed and approved the 30 grounding fact briefs, and gave the judge price.
