@@ -35,9 +35,9 @@ the sections and time slots. It does not give the exact hook prefixes or calls t
 
 ## Decoding
 
-Greedy, at most 640 new tokens (1.8 times the longest reference answer), repetition penalty 1.0, stop
+Greedy, at most 1,024 new tokens (2.9 times the longest reference answer), repetition penalty 1.0, stop
 tokens `<eos>`, `<turn|>`, `<|tool_response>`, seed 42. Every setting is passed explicitly, so neither
-arm inherits the model's default sampling (`top_k=64`). A row that reaches 640 tokens counts as cut off.
+arm inherits the model's default sampling (`top_k=64`). A row that reaches 1,024 tokens counts as cut off.
 
 ## Metrics
 
@@ -114,3 +114,6 @@ If the difference interval includes zero, the README sentence is removed.
   now include the lines under its timestamp (stage directions in brackets, tables, and later headings
   excluded). The base model writes each beat as a timestamp line followed by voiceover lines, so the old
   rule counted about 60 words for outputs of about 350. Reference scripts are unaffected.
+- 2026-12-03, from the same smoke test: the token cap rises from 640 to 1,024. The base model reached 640
+  on 10 of 10 prompts, so its format and timing scores partly measured the cap. Run folders now carry
+  the cap in their name, so runs with different caps never mix.
